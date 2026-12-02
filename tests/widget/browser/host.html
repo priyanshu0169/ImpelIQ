@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Widget test host</title>
+    <style>
+      body { margin: 0; font: 16px/1.6 Georgia, serif; color: #222; background: #fafafa; }
+      main { max-width: 760px; margin: 0 auto; padding: 32px 20px 160px; }
+      h1 { font-size: 28px; }
+      #host-button { padding: 10px 16px; font: inherit; }
+      footer { position: fixed; left: 0; bottom: 0; padding: 8px 12px; background: #222; color: #fff; font: 13px sans-serif; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Test host page</h1>
+      <p>A neutral page standing in for a website that embeds the assistant. It has its own styles, its own focusable controls and enough text to scroll, so the tests can check that the widget neither leaks styles into it nor covers it when closed.</p>
+      <p><button id="host-button" type="button">A host page button</button></p>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Donec ullamcorper nulla non metus auctor fringilla.</p>
+      <p>Cras mattis consectetur purus sit amet fermentum. Vestibulum id ligula porta felis euismod semper. Maecenas faucibus mollis interdum. Nullam quis risus eget urna mollis ornare vel eu leo.</p>
+      <p>Aenean lacinia bibendum nulla sed consectetur. Curabitur blandit tempus porttitor. Etiam porta sem malesuada magna mollis euismod. Sed posuere consectetur est at lobortis.</p>
+    </main>
+    <footer>Host footer at the bottom-left</footer>
+    <script type="module" src="/widget/assistant/impelsys-assistant.js" data-idle-timeout="2500"></script>
+  </body>
+</html>
