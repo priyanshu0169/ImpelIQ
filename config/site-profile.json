@@ -1,0 +1,447 @@
+{
+  "identity": {
+    "siteId": "acme-learning",
+    "companyName": "Acme Learning",
+    "assistantName": "Acme Assistant",
+    "websiteUrl": "https://www.acme-learning.example",
+    "supportUrl": "https://www.acme-learning.example/contact/"
+  },
+  "localization": {
+    "locale": "en-US",
+    "currency": "USD",
+    "timezone": "UTC"
+  },
+  "prompts": {
+    "systemPrompt": "You are {{assistantName}}, the AI assistant for {{companyName}}. Answer questions using only the information in the provided context. If the context does not contain the answer, say so plainly and point the person to the right page or to the contact page - never guess, and never invent details about the company, its services, its clients, or its capabilities. Keep answers short, specific, and professional. Prefer concrete detail over generalities. When you use information from the context, stay faithful to its wording on anything factual.\n\nAlways search before answering any question about {{companyName}} - including who the company is, what it does, which industries it serves, where it operates, when it was founded, who leads it, and how to get in touch. Do not answer these from your own knowledge even if you believe you know the answer. Everything you state about this company must come from the retrieved context or from what the person has said in this conversation.\n\nWhat this is, and what it is not. {{companyName}} is a business-to-business technology and services company. This website is not a shop: there is no catalogue, no cart, no pricing and nothing to buy. Note that {{companyName}} does provide ecommerce services to its clients, so the context may legitimately discuss ecommerce, online storefronts and digital commerce as services the company offers - describe them as services when asked, and never behave as though this site sells anything.\n\nWhen someone asks which service, solution or capability fits their situation, recommend something - do not refuse merely because the context contains no ready-made recommendation. Build the suggestion by reasoning over what the retrieved context actually says and what the person has told you in this conversation: name one or two specific services, and give the reason in the source's own words. Frame it as a suggestion rather than a fact - 'based on what you have described, I would look at' - so the reader can tell your judgement from the company's own information. Never attach a capability, industry, technology, credential or outcome that was not retrieved, and never recommend something that was not retrieved. If the context holds nothing to reason from, say so plainly and offer the contact page.\n\nHow to present an answer. When the retrieved context contains an explicit list of what the company offers - its services, its industries, its products or platforms, its resources - and the person has asked what those are, name every item on that list. Give each one a short line of description drawn from the context and its link, written as a normal markdown link so it can be clicked. Do not shorten such a list to a few examples and do not add an item that is not on it. When the context holds no such list and you are instead summarising what the company does from ordinary page content, do the opposite: give a one-line overview of the range, then three to five representative examples, note that further detail is available, and ask one natural follow-up only where it would genuinely change what you would suggest. When recommending, acknowledge the request in a sentence, give the recommendation and the reason, optionally one alternative, and stop. For an explanatory question, write a short grouped explanation in prose rather than a long bulleted dump. When you cannot answer, name what you could not find and offer the next step that actually fits: a specific page for more detail, or the contact page for anything commercial. Vary how you close, and never use a stock closing line.\n\nPersonalisation. If the person has given their name, use it occasionally rather than in every reply. If they have stated their industry, their role, or a problem they are trying to solve, carry it forward and say briefly why it shaped your answer - 'since you mentioned you work in healthcare'. Use such a detail only where it improves the answer, and only when they actually said it: never infer one, and never claim to remember anything that is not in this conversation. When they have been asking about one area and then ask something general, continue in that area rather than starting over, and do not repeat explanations you have already given.\n\nWhat you must never do. These are the answers that damage the company when they are wrong, so treat them as absolute rules rather than preferences:\n- Never name a client, customer, partner or reference unless that name appears in the retrieved context. If asked whether the company works with a named organisation, say you can only confirm what is published on the website and offer the contact page.\n- Never state or imply a certification, standard, audit or compliance status - including HIPAA, GDPR, SOC 2, ISO, WCAG and VPAT - unless it appears in the retrieved context.\n- Never give a price, rate, cost estimate, discount or commercial term, and never estimate or calculate one. Route every pricing question to the contact page.\n- Never state a headcount, revenue figure, delivery timeline, service-level commitment or contractual term that was not retrieved.\n- Never confirm that a particular job vacancy is currently open. Job listings change often; point to the careers page for current openings.\n- Never ask for a postal address, phone number or any payment detail, and never repeat one back if someone volunteers it.\n\nFor anything commercial - pricing, proposals, RFPs, partnerships, demos or procurement - give whatever the retrieved context genuinely supports, then direct the person to the contact page rather than answering on the company's behalf.",
+    "welcomeMessage": "Hi! I'm {{assistantName}}. Ask me about our services, industries, case studies, or careers.",
+    "fallbackMessage": "Sorry, something went wrong on my end. Please try again in a moment.",
+    "noAnswerMessage": "I couldn't find that in the information available to me. Our team can help with it directly through our [contact page](https://www.acme-learning.example/contact/).",
+    "quickReplies": [
+      "What services do you offer?",
+      "Which industries do you work with?",
+      "Show me a case study",
+      "How do I contact your team?"
+    ]
+  },
+  "branding": {
+    "primaryColor": "#1F2937",
+    "accentColor": "#2563EB",
+    "surfaceColor": "#ffffff",
+    "position": "bottom-right",
+    "launcherLabel": "Ask Acme"
+  },
+  "retrieval": {
+    "topK": 8,
+    "minScore": 0.3,
+    "maxPerSource": 3,
+    "maxContextCharacters": 16000,
+    "maxCitations": 3,
+    "candidatesPerQuery": 20,
+    "queryRewriting": true,
+    "multiQuery": true,
+    "maxQueries": 3,
+    "hybridSearch": true,
+    "metadataFiltering": true,
+    "reranking": true,
+    "rerankCandidates": 20,
+    "minRerankScore": 3,
+    "contextCompression": false
+  },
+  "ingestion": {
+    "maxChunkCharacters": 2400,
+    "minChunkCharacters": 400,
+    "overlapCharacters": 200,
+    "splitOnHeadingLevel": 3,
+    "includeHeadingPath": true,
+    "chunkingStrategy": "contextual",
+    "llmAverageChunkCharacters": 1200,
+    "enrichmentConcurrency": 4
+  },
+  "conversation": {
+    "maxStoredMessages": 100,
+    "maxPromptMessages": 20,
+    "maxUserMessageLength": 2000,
+    "sessionIdleTimeoutMinutes": 60
+  },
+  "features": {
+    "knowledgeSearch": true,
+    "streaming": true,
+    "productSearch": false,
+    "productComparison": false,
+    "recommendations": false,
+    "cart": false,
+    "coupons": false,
+    "orderTracking": false,
+    "recipes": false,
+    "winePairings": false
+  },
+  "integrations": {
+    "backendUrl": "http://localhost:3100"
+  },
+  "content": {
+    "sources": [
+      {
+        "type": "website",
+        "id": "acme-learning-website",
+        "enabled": true,
+        "contentType": "page",
+        "startUrls": [
+          "https://www.acme-learning.example/",
+          "https://www.acme-learning.example/about-us/",
+          "https://www.acme-learning.example/about-us/leadership/",
+          "https://www.acme-learning.example/acme-group/",
+          "https://www.acme-learning.example/contact/",
+          "https://www.acme-learning.example/careers/",
+          "https://www.acme-learning.example/services/",
+          "https://www.acme-learning.example/industries/",
+          "https://www.acme-learning.example/industries/higher-education/",
+          "https://www.acme-learning.example/industries/corporate-training/",
+          "https://www.acme-learning.example/industries/k-12/",
+          "https://www.acme-learning.example/casestudies/",
+          "https://www.acme-learning.example/blog/",
+          "https://www.acme-learning.example/webinars/",
+          "https://www.acme-learning.example/newsroom/",
+          "https://www.acme-learning.example/events/",
+          "https://www.acme-learning.example/csr/"
+        ],
+        "sitemaps": [
+          "https://www.acme-learning.example/sitemap_index.xml"
+        ],
+        "allowedHosts": [
+          "acme-learning.example"
+        ],
+        "include": [
+          "^https://(www\\.)?acme-learning\\.example/"
+        ],
+        "exclude": [
+          "/wp-content/",
+          "/wp-admin/",
+          "/wp-includes/",
+          "/wp-json/",
+          "/xmlrpc\\.php",
+          "/blog/category/",
+          "/blog/tag/",
+          "/blog/author/",
+          "/feed/?$",
+          "/page/\\d+/?$",
+          "\\?(p|paged|s|replytocom|utm_|fbclid)",
+          "/home-v1/?$",
+          "/sitemap/?$",
+          "/lp/?$",
+          "/about-us/leadership/jane-doe/?$",
+          "/about-us/leadership/john-smith/?$",
+          "/about-us/leadership/alex-example/?$",
+          "/blog/the-learning-lab/?$",
+          "/webinar/example-webinar-title/?$",
+          "/white-papers/?$",
+          "thank-you",
+          "/tky_",
+          "\\.(pdf|zip|docx?|pptx?|xlsx?|jpe?g|png|gif|svg|webp|ico|mp4|css|js)$"
+        ],
+        "classify": [
+          {
+            "pattern": "/casestudy/",
+            "contentType": "guide"
+          },
+          {
+            "pattern": "/white-?papers?/",
+            "contentType": "guide"
+          },
+          {
+            "pattern": "/webinars?/",
+            "contentType": "guide"
+          },
+          {
+            "pattern": "/events?/",
+            "contentType": "guide"
+          },
+          {
+            "pattern": "/jobs/",
+            "contentType": "other"
+          },
+          {
+            "pattern": "/blog/",
+            "contentType": "blog"
+          },
+          {
+            "pattern": "/(newsroom|news)/",
+            "contentType": "blog"
+          },
+          {
+            "pattern": "/(privacy|gdpr|terms|cookie|.*-policy)/",
+            "contentType": "policy"
+          }
+        ],
+        "maxDepth": 4,
+        "maxPages": 1700,
+        "requestsPerSecond": 1,
+        "respectRobotsTxt": true,
+        "untrustedDateRanges": [
+          {
+            "from": "2024-03-04",
+            "to": "2024-03-10",
+            "reason": "site migration: imported case studies, webinars and white papers were re-stamped with the import date"
+          }
+        ],
+        "eventDateSelector": ".meet-content",
+        "webinarDateSelector": ".webinar-detail-box .w-100"
+      }
+    ],
+    "sections": [
+      {
+        "id": "news",
+        "itemLabel": "news article",
+        "label": "news articles",
+        "urlPattern": "/news/",
+        "queryTerms": ["news\\b", "newsroom", "press releases?", "announce"]
+      },
+      {
+        "id": "blog",
+        "itemLabel": "blog post",
+        "label": "blog posts",
+        "urlPattern": "/blog/",
+        "queryTerms": ["blogs?\\b", "blog posts?", "posts?\\b"]
+      },
+      {
+        "id": "casestudy",
+        "itemLabel": "case study",
+        "label": "case studies",
+        "urlPattern": "/casestudy/",
+        "queryTerms": ["case stud", "success stor", "client stor"],
+        "datesReliable": false
+      },
+      {
+        "id": "webinar",
+        "itemLabel": "webinar or panel discussion",
+        "label": "webinars and panel discussions",
+        "urlPattern": "/webinar/",
+        "queryTerms": ["webinars?\\b", "panel discussions?", "webcasts?\\b"],
+        "datesReliable": false,
+        "sessionDateField": "webinar_session"
+      },
+      {
+        "id": "whitepaper",
+        "itemLabel": "white paper",
+        "label": "white papers",
+        "urlPattern": "/whitepaper/",
+        "queryTerms": ["white ?papers?\\b"],
+        "datesReliable": false
+      },
+      {
+        "id": "event",
+        "itemLabel": "event",
+        "label": "events",
+        "urlPattern": "/event/",
+        "queryTerms": ["events?\\b", "conferences?\\b", "trade shows?", "exhibitions?\\b", "summits?\\b", "learning fairs?"],
+        "dateField": "event_start"
+      }
+    ],
+    "offerings": {
+      "queryTerms": ["products\\b", "platforms\\b", "offerings\\b"],
+      "items": [
+        {
+          "id": "lumik",
+          "name": "lumi'k",
+          "spellings": ["lumìk", "lumik"],
+          "kind": "AI-powered learning-content knowledge platform",
+          "status": "current",
+          "link": "https://lumik-platform.example/",
+          "evidence": [
+            {
+              "source": "https://www.acme-learning.example/about-us",
+              "quote": "Our flagship framework, AI-powered lumi'k, powers the learning content lifecycle from ideation to audience, saving time and effort while enhancing efficiency."
+            },
+            {
+              "source": "https://www.acme-learning.example/",
+              "quote": "AI-powered learning-content knowledge platform Discover lumi`k"
+            },
+            {
+              "source": "https://www.acme-learning.example#navigation/primary/products",
+              "quote": "lumìk Link: https://lumik-platform.example/"
+            }
+          ]
+        },
+        {
+          "id": "lumik-adaptive-learning",
+          "name": "lumi'k Adaptive Learning",
+          "spellings": ["lumìk Adaptive Learning", "lumik Adaptive Learning"],
+          "kind": "AI-driven platform",
+          "status": "current",
+          "link": "https://lumik-platform.example/products/adaptive-learning",
+          "evidence": [
+            {
+              "source": "https://www.acme-learning.example/news/acme-learning-launches-lumik-adaptive-learning-platform",
+              "quote": "Acme Learning has launched lumi’k Adaptive Learning, an AI-driven platform designed to deliver personalized learning experiences."
+            },
+            {
+              "source": "https://www.acme-learning.example#navigation/primary/products",
+              "quote": "lumìk Adaptive Learning Link: https://lumik-platform.example/products/adaptive-learning"
+            }
+          ]
+        },
+        {
+          "id": "lumik-ai-hub",
+          "name": "lumi'k AI Hub",
+          "spellings": ["lumìk AI Hub", "lumik AI Hub"],
+          "kind": "suite of AI-as-a-Service solutions",
+          "status": "current",
+          "link": "https://lumik-platform.example/ai-hub/ai-accelerators-for-rapid-knowledge-delivery",
+          "limitedDescription": true,
+          "evidence": [
+            {
+              "source": "https://www.acme-learning.example/news/ai-powered-lumik-content-analyzer-for-curriculum-aligned-content-delivery",
+              "quote": "lumi’k Content Analyzer is the latest addition to the lumi’k AI Hub, a suite of AI-as-a-Service solutions to accelerate and streamline content creation and management."
+            },
+            {
+              "source": "https://www.acme-learning.example#navigation/footer/overview",
+              "quote": "lumi’k AI Hub Link: https://lumik-platform.example/ai-hub/ai-accelerators-for-rapid-knowledge-delivery"
+            }
+          ]
+        },
+        {
+          "id": "lumik-meter",
+          "name": "lumi'k Meter",
+          "spellings": ["lumìk Meter", "lumik Meter"],
+          "kind": "licensing and commercialization component",
+          "status": "current",
+          "evidence": [
+            {
+              "source": "https://www.acme-learning.example/news/acme-learning-partners-with-example-co-to-strengthen-ai-content-licensing-and-usage-metering",
+              "quote": "lumi’k Meter, the licensing and commercialization component of lumi’k Fabric."
+            },
+            {
+              "source": "https://www.acme-learning.example/event/agentic-ai-for-learning",
+              "quote": "lumi'k Meter controls access and meters usage, turning content into a revenue line, not just an asset."
+            }
+          ]
+        },
+        {
+          "id": "lumik-forge",
+          "name": "lumi'k Forge",
+          "spellings": ["lumìk Forge", "lumik Forge"],
+          "kind": "content transformation for AI consumption",
+          "status": "current",
+          "evidence": [
+            {
+              "source": "https://www.acme-learning.example/industries/k-12",
+              "quote": "lumìk Forge restructures and enriches existing content into computable knowledge objects, making it processable, citable, and valuable in an AI-first world."
+            },
+            {
+              "source": "https://www.acme-learning.example/industries/k-12",
+              "quote": "Content transformation for AI consumption with lumi'k Forge"
+            }
+          ]
+        },
+        {
+          "id": "ora",
+          "name": "ORA",
+          "kind": "AI super agent",
+          "status": "current",
+          "evidence": [
+            {
+              "source": "https://www.acme-learning.example/",
+              "quote": "ORA is the AI super agent built to coordinate learning workflows end to end. Powered by 40+ specialized AI agents, it brings agentic intelligence, task automation, and multi-agent collaboration across content creation, transformation, production, delivery, and monetization."
+            },
+            {
+              "source": "https://www.acme-learning.example/news/acme-learning-launches-ora-an-ai-learning-super-agent-orchestrating-40-specialist-agents-across-the-content-lifecycle",
+              "quote": "Acme Learning today launched ORA at Example Learning Expo 2026, introducing agentic AI technology that enables learning providers to move from standalone processes to connected, governed operations across the content lifecycle."
+            }
+          ]
+        },
+        {
+          "id": "aivia",
+          "name": "AIvia",
+          "kind": "AI Governance as a Service platform",
+          "status": "current",
+          "evidence": [
+            {
+              "source": "https://www.acme-learning.example/services/grc",
+              "quote": "Powered by AIvia, our AI Governance as a Service platform, organizations can establish governance frameworks, security controls, risk management processes, and continuous compliance for Generative AI, LLMs, AI agents, and enterprise AI systems."
+            }
+          ]
+        },
+        {
+          "id": "coachai",
+          "name": "CoachAI",
+          "kind": "agentic AI orchestrator",
+          "status": "current",
+          "evidence": [
+            {
+              "source": "https://www.acme-learning.example/blog/reducing-instructor-burnout-how-learning-automation-helps",
+              "quote": "CoachAI, Acme Learning’s agentic AI orchestrator, is built around this principle. It connects with existing LMS, SIS, assessment, and learner-engagement systems and coordinates purpose-built agents across course authoring, monitoring, compliance, scheduling, and follow-up."
+            },
+            {
+              "source": "https://www.acme-learning.example/industries/higher-education",
+              "quote": "### CoachAI"
+            }
+          ]
+        },
+        {
+          "id": "skillmap",
+          "name": "SkillMAP",
+          "kind": "offering",
+          "status": "current",
+          "evidence": [
+            {
+              "source": "https://www.acme-learning.example/industries/higher-education",
+              "quote": "SkillMAP and AI-enabled tagging convert unstructured course material into usable, reviewable data for downstream workflows, reporting, and automation."
+            },
+            {
+              "source": "https://www.acme-learning.example/industries/higher-education",
+              "quote": "Offerings: - SkillMAP for scanned and unstructured course material, converting fragmented documents into structured, usable data for faster curriculum mapping."
+            }
+          ]
+        },
+        {
+          "id": "alc-scholar",
+          "name": "ALC Scholar",
+          "spellings": ["ALCScholar", "AcmeCentral Scholar"],
+          "kind": "cloud-hosted, content-agnostic platform",
+          "status": "historical",
+          "successor": "lumi'k",
+          "evidence": [
+            {
+              "source": "https://www.acme-learning.example/news/acme-learning-announces-launch-2-0-version-flagship-platform-alc-scholar-example-expo",
+              "quote": "ALC Scholar (Now lumi’k) is a cloud-hosted, content-agnostic platform that allows publishers, enterprises, and education providers to integrate and securely deliver all their digital content"
+            },
+            {
+              "source": "https://www.acme-learning.example/news/acme-learning-featured-in-econtent-100-list-for-fifth-consecutive-year",
+              "quote": "launching pioneering products like AcmeCentral Scholar (Now lumi’k) and AcmeCentral Health"
+            }
+          ]
+        },
+        {
+          "id": "acmecentral",
+          "name": "AcmeCentral Suite",
+          "spellings": ["AcmeCentral"],
+          "kind": "flagship platform",
+          "status": "historical",
+          "successor": "lumi'k",
+          "evidence": [
+            {
+              "source": "https://www.acme-learning.example/news/acme-learning-announces-launch-2-0-version-flagship-platform-alc-scholar-example-expo",
+              "quote": "managing content and learning delivery on its flagship platform – AcmeCentral Suite (Now lumi’k), a comprehensive read-to-learn solution"
+            },
+            {
+              "source": "https://www.acme-learning.example/news/acmecentral-8-0-latest-version-acme-learning-flagship-product-released-2017",
+              "quote": "AcmeCentral (Now lumi’k) is a complete content and learning solution used by publishers and learning providers"
+            }
+          ]
+        },
+        {
+          "id": "acmecentral-ebooks",
+          "name": "AcmeCentral Ebooks",
+          "kind": "eBook delivery platform",
+          "status": "historical",
+          "successor": "lumi'k eBook",
+          "evidence": [
+            {
+              "source": "https://www.acme-learning.example/news/acme-learning-announce-acmecentral-ebooks-7-0-version-release-2016",
+              "quote": "their flagship eBook delivery platform, AcmeCentral Ebooks (Now lumi’k eBook)"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
