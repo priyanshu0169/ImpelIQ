@@ -11,9 +11,9 @@ them (multi-tenancy, as Qdrant recommends). Each point has two vectors:
 
 and a payload with the chunk text and its metadata (title, url, content type ...).
 
-Tenancy is enforced structurally: `site_id` is a required argument of every read,
-write and delete - it cannot be forgotten, so one site's assistant can never answer
-from another site's content.
+Tenancy: every point carries its `site_id` in the payload, and every search, count
+and listing requires a `site_id`, so one site's assistant can never answer from
+another site's content. Writes and deletes address points by ID.
 
 Embedded vs server
 ------------------

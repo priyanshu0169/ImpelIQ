@@ -1,10 +1,10 @@
-# ImpelIQ
+# Grounded Site Assistant
 
 **A configuration-driven retrieval-augmented generation (RAG) assistant for any website.** It crawls a site, builds a hybrid (dense + BM25) knowledge base in Qdrant, and answers visitors' questions with cited sources through a streaming API and an embeddable widget. An admin dashboard covers evaluation, tracing and vector exploration.
 
-[![CI](https://github.com/priyanshu0169/ImpelIQ/actions/workflows/ci.yml/badge.svg)](https://github.com/priyanshu0169/ImpelIQ/actions/workflows/ci.yml)
+[![CI](https://github.com/priyanshu0169/grounded-site-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/priyanshu0169/grounded-site-assistant/actions/workflows/ci.yml)
 
-> **About this repository.** I developed ImpelIQ during my employment at Impelsys, as a website assistant for the company's own site. This public version contains **the application code only**. The company's site profile, crawled content, evaluation data and vector stores are not included. `config/site-profile.json` describes **Acme Learning**, a fictional company on a reserved `.example` domain, so the project runs and its tests pass without any real company data. The Python package is still called `shopsage` because the project began as a Python rewrite of an earlier Node.js assistant of that name.
+> **About this repository.** I developed this project, originally named ImpelIQ, during my employment at Impelsys, as a website assistant for the company's own site. This public version contains **the application code only**. The company's site profile, crawled content, evaluation data and vector stores are not included. `config/site-profile.json` describes **Acme Learning**, a fictional company on a reserved `.example` domain, so the project runs and its tests pass without any real company data. The Python package and CLI are still called `shopsage` (see [Legacy identifiers](#legacy-identifiers)).
 
 ---
 
@@ -46,10 +46,14 @@ flowchart LR
     subgraph Ingestion["Ingestion (batch: shopsage ingest)"]
         direction LR
         Site[(Website)] --> Crawler["Crawler<br/>robots · sitemaps · canonical · nav"]
-        Crawler --> Snap[("data/snapshots<br/>dated markdown + manifest")]
-        Snap --> Chunk["Chunk + LLM enrich<br/>structure-aware, headline/summary"]
+        Crawler -. "written alongside" .-> Snap[("data/snapshots<br/>dated markdown + manifest")]
+        Crawler --> Skip{"Unchanged?<br/>content hash"}
+        Skip -- changed --> Chunk["Chunk + LLM enrich<br/>structure-aware, headline/summary"]
         Chunk --> Embed["Embed<br/>dense + BM25 sparse"]
-        Embed --> Q[("Qdrant<br/>site_id tenancy")]
+        Embed --> Q[("Qdrant<br/>site_id payload")]
+        Crawler -. "after a clean crawl" .-> Prune["Prune pages removed from the site"]
+        Prune --> Q
+        Snap -. "shopsage index replays" .-> Chunk
     end
 
     subgraph Query["Question (per request)"]
@@ -57,22 +61,24 @@ flowchart LR
         Ask["Question + history"] --> Plan["Plan<br/>rewrite · multi-query · type hints"]
         Plan --> Search["Hybrid search ×N<br/>RRF fusion"]
         Search --> Rerank["LLM rerank 0–10<br/>floor → no-answer"]
-        Rerank --> Ctx["Diversify · recency · offerings<br/>numbered context"]
+        Rerank --> Ctx["Diversify · recency · offerings<br/>optional compression<br/>numbered context"]
         Ctx --> Answer["Answer LLM<br/>streamed + citations"]
+        Answer --> Hist[("History store<br/>PII redacted")]
     end
 
     Q --> Search
-    Answer --> API["FastAPI /v1<br/>chat · stream · config"]
+    Hist -. "history" .-> Ask
+    Answer --> API["FastAPI<br/>/v1 chat · stream · config<br/>/health · /metrics"]
     API --> Widget["Web widget / WordPress"]
-    API --> Admin["Gradio /admin"]
+    API --> Admin["Gradio /admin<br/>(if ADMIN_ENABLED)"]
 ```
 
 | Package | Responsibility |
 | --- | --- |
 | `scraper/` | Crawler: robots.txt, sitemaps, canonical safety, navigation documents, publication-date extraction |
 | `ingestion/` | Chunking strategies (structural, contextual, LLM), BM25 encoder, idempotent pipeline, safe pruning, snapshots |
-| `vector_store.py` | Every Qdrant call: hybrid search, tenancy filter, change detection |
-| `rag/` | Query planner, retriever, reranker, compressor, recency, offerings, context builder, assistant, privacy |
+| `vector_store.py` | Every Qdrant call: hybrid search, site filter on reads, change detection |
+| `rag/` | Query planner, retriever, reranker, compressor, recency, offerings, context builder, citations, traces, assistant, privacy |
 | `conversation/` | History stores: in-memory, SQLite, Redis |
 | `evaluation/` | Test data, metrics, LLM judge, test generation, run catalogue, baselines, comparison |
 | `api/` | FastAPI app: `/v1` (widget contract), health, metrics, rate limits, error envelope |
@@ -82,7 +88,7 @@ flowchart LR
 
 ## Retrieval techniques
 
-Each technique can be switched off in `config/site-profile.json` → `retrieval` and toggled per run in the dashboard. Its value is measured on your content, not assumed.
+Query-time techniques are switched in `config/site-profile.json` → `retrieval` (`query_rewriting`, `multi_query`, `metadata_filtering`, `hybrid_search`, `reranking`, `context_compression`, `recency`) and can be toggled per run in the dashboard. Chunking is set in `ingestion` (`chunking_strategy`, `include_heading_path`) and the offering inventory in `content.offerings`. Each technique's value is measured on your content, not assumed.
 
 | Technique | Module | What it fixes |
 | --- | --- | --- |
@@ -93,7 +99,7 @@ Each technique can be switched off in `config/site-profile.json` → `retrieval`
 | Hybrid search | `ingestion/sparse.py`, `vector_store.py` | Dense vectors for meaning, BM25 for exact terms (product names, acronyms), fused with reciprocal rank fusion. |
 | LLM reranking | `rag/reranker.py` | Scores each candidate 0–10 against the question. If nothing clears the floor, the no-answer message is returned **without calling the answering model**. |
 | Context compression | `rag/compressor.py` | Optional: keeps only the relevant sentences. |
-| Hierarchical context | `ingestion/chunking.py` | Every chunk carries its `Page > Section > Subsection` trail, and list-shaped questions get whole navigation sections. |
+| Hierarchical context | `ingestion/chunking.py`, `scraper/navigation.py` | Every chunk carries its `Page > Section > Subsection` trail. The crawler also builds one document per site-menu section, so a question asking for a complete list can retrieve the whole section. |
 | Date-aware recency | `scraper/dates.py`, `rag/recency.py` | "Latest case studies" and "upcoming events" are ordered by trustworthy publication or event dates. Untrusted and malformed dates are recorded as such, never guessed. |
 | Offering inventory | `rag/offerings.py` | A curated, evidence-quoted product inventory keeps a named product's defining excerpt in context and labels historical and renamed offerings. `shopsage check-offerings` verifies every quotation is still stored. |
 
@@ -161,7 +167,7 @@ Two layers, kept apart on purpose:
 - **Environment** (`.env`, see [.env.example](.env.example)): secrets and infrastructure. This covers the LLM, embedding and judge models and keys, Qdrant location, conversation store, CORS origins, proxy trust, rate limits, metrics token and admin credentials.
 - **Site profile** (`config/site-profile.json`): behaviour. This covers identity and prompts, branding, crawl sources and patterns, content sections, the offering inventory, ingestion and retrieval settings, and feature flags.
 
-The server refuses to start without LLM settings, with metrics enabled but no token, or in production with the admin UI enabled and no password. Embedding dimensions are checked against the existing collection.
+The server refuses to start without `LLM_API_KEY` and `LLM_MODEL`, with metrics enabled and a `METRICS_TOKEN` shorter than 16 characters, or in production with the admin UI enabled and no password. Embedding dimensions are checked against the existing collection before any write.
 
 ## HTTP API
 
@@ -173,10 +179,10 @@ The server refuses to start without LLM settings, with metrics enabled but no to
 | `GET /health`, `/health/ready`, `/health/info` | Liveness; readiness of Qdrant, the knowledge base and the history store; active profile |
 | `GET /metrics` | Prometheus metrics (needs `METRICS_ENABLED` and a bearer `METRICS_TOKEN`) |
 | `GET /widget/...` | Widget assets |
-| `GET /admin` | Gradio dashboard (password-protected) |
+| `GET /admin` | Gradio dashboard (password-protected; mounted when `ADMIN_ENABLED`, the default) |
 | `GET /docs` | OpenAPI docs |
 
-Errors share one envelope, `{"error": {"code", "message", "requestId", "details"?}}`. Messages on 5xx errors are masked, and the cause is logged under the same `requestId`. `/v1` is rate-limited per client (429 with `RateLimit-*` and `Retry-After`). Concurrent streams are capped per client (429) and for the whole service (503).
+Errors share one envelope, `{"error": {"code", "message", "requestId", "details"?}}`. Messages on 5xx errors are masked, and the cause is logged under the same `requestId`. `/v1` is rate-limited per client (429 with `RateLimit-*` and `Retry-After`). Concurrent streams are capped per client (429) and for the whole service (503). Request bodies are limited to 64 kB, and every response carries an `X-Request-Id`.
 
 Embedding the visitor assistant on a website (the site's origin must be in `CORS_ALLOWED_ORIGINS`):
 
@@ -194,7 +200,7 @@ uv run shopsage evaluate retrieval        # MRR, nDCG, keyword coverage, page hi
 uv run shopsage evaluate answers          # LLM judge: accuracy, completeness, relevance, groundedness
 uv run shopsage compare retrieval         # newest run vs. baseline, with noise-aware deltas
 uv run shopsage baseline retrieval        # accept the newest run as the baseline
-uv run shopsage evaluate retrieval --min-pass-rate 80   # non-zero exit below the bar
+uv run shopsage evaluate retrieval --min-pass-rate 80   # non-zero exit below the bar (retrieval only)
 ```
 
 - **Retrieval metrics** are deterministic and need no LLM.
@@ -230,11 +236,11 @@ GitHub Actions runs Ruff, the Python suite and the widget logic tests on every p
 ## Security and privacy
 
 - Secrets only come from the environment. `.env`, runtime data, vector stores and evaluation outputs are git-ignored.
-- `site_id` is a required argument of every Qdrant read, write and delete, so tenants cannot see each other's content.
-- Emails, Luhn-valid card numbers and phone numbers are removed from stored conversation history, and error text is redacted and length-bounded before logging.
+- Every stored point carries its `site_id`, and every search, count and listing requires one, so one site's assistant cannot answer from another site's content. Writes and deletes address points by ID.
+- Emails, Luhn-valid card numbers and phone numbers are removed from stored conversation history. Log fields with secret-like names are masked, and model error text is length-bounded before logging.
 - The widget renders answers as DOM nodes rather than through `innerHTML`.
 - Admin UI password, metrics bearer token, CORS allow-list, per-client rate limits and stream caps.
-- Prices are masked in the model's context, so the assistant cannot invent or compute prices.
+- Prices in retrieved text are replaced with "[price not shown]" before they reach the model, so it cannot quote or compute them.
 
 ## Known limitations
 
@@ -246,7 +252,7 @@ GitHub Actions runs Ruff, the Python suite and the widget logic tests on every p
 
 ## Legacy identifiers
 
-These names come from the original deployment. They are kept unchanged because existing embeds, WordPress installs and visitors' saved conversations depend on them. They are names only and carry no site-specific behaviour or data.
+These names come from the original deployment and from the project's earlier working name. The widget and plugin names are kept because existing embeds, WordPress installs and visitors' saved conversations depend on them. The package name is kept because every import, the CLI, the test suite and the deployment commands use it. They are names only and carry no site-specific behaviour or data.
 
 | Identifier | Where | What depends on it |
 | --- | --- | --- |
@@ -255,12 +261,14 @@ These names come from the original deployment. They are kept unchanged because e
 | `impelsys-assistant:v1` | `localStorage` key (`session.js`) | Visitors' restored conversations |
 | `integration/wordpress/impelsys-assistant.php` | WordPress mu-plugin file | Existing plugin installs |
 | `IMPELSYS_ASSISTANT_BACKEND`, `IMPELSYS_ASSISTANT_HANDLE`, `impelsys_assistant_*` | WordPress constants and functions | `wp-config.php` settings on existing sites |
+| `shopsage` | Python package, CLI command, `uvicorn shopsage.api.main:app` | Imports, scripts, scheduled `shopsage ingest` jobs |
+| `static/widget/shopsage(.min).js` | Legacy widget bundle | Pages that still embed the older widget |
 
 A rename to neutral names is planned as one change, with a migration note.
 
 ## Roadmap
 
-- Rename the legacy identifiers above to neutral names, with a migration note for existing embeds.
+- Rename the legacy identifiers above to neutral names, with compatibility aliases and a migration note for existing embeds.
 - Package a container image and a reference deployment.
 - Continuous evaluation in CI against a small public demo site.
 - Pluggable retrieval sources beyond websites (documents, help-desk exports).
