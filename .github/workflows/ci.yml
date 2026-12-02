@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python (lint, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install Python 3.12 and the locked dependencies
+        run: |
+          uv python install 3.12
+          uv sync --locked --all-extras
+      - name: Lint
+        run: uv run ruff check src tests
+      # Fully offline: fake LLM and embeddings, temporary embedded Qdrant.
+      - name: Tests
+        run: uv run pytest -q
+
+  widget:
+    name: Widget (Node logic tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/widget/logic.test.mjs
