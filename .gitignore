@@ -1,0 +1,8 @@
+# ---- Not part of the public release ----
+# Private working copy (site-specific profile, .env, runtime data)
+shopsage-py/
+# Vector-store backups and exports: client/company data, never published
+backups/
+
+# Editor settings
+.vscode/
