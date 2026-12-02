@@ -23,6 +23,7 @@
 - [Deployment](#deployment)
 - [Security and privacy](#security-and-privacy)
 - [Known limitations](#known-limitations)
+- [Legacy identifiers](#legacy-identifiers)
 - [Roadmap](#roadmap)
 - [Acknowledgements](#acknowledgements)
 
@@ -240,12 +241,26 @@ GitHub Actions runs Ruff, the Python suite and the widget logic tests on every p
 - Commerce tools (product search, comparison, cart, order tracking) from the Node.js original were not ported. Their feature flags are accepted so older profiles still load.
 - The legacy widget bundle in `static/widget/` is built output. Its source is not part of this repository.
 - Embedded Qdrant is single-process (see above). Rate limiting is per process.
-- Some widget and plugin identifiers keep their original `impelsys-assistant` name (file names, custom-element tag, localStorage key, WordPress constants) for compatibility with existing embeds.
+- A few widget and plugin identifiers keep legacy names for compatibility (see [Legacy identifiers](#legacy-identifiers)).
 - No Dockerfile is provided. The project is designed to run without Docker.
+
+## Legacy identifiers
+
+These names come from the original deployment. They are kept unchanged because existing embeds, WordPress installs and visitors' saved conversations depend on them. They are names only and carry no site-specific behaviour or data.
+
+| Identifier | Where | What depends on it |
+| --- | --- | --- |
+| `static/widget/assistant/impelsys-assistant.js` | Widget entry module | The `<script>` URL in existing embeds |
+| `<impelsys-assistant>` / `ImpelsysAssistant` | Custom element tag and class (`element.js`) | Markup in existing pages |
+| `impelsys-assistant:v1` | `localStorage` key (`session.js`) | Visitors' restored conversations |
+| `integration/wordpress/impelsys-assistant.php` | WordPress mu-plugin file | Existing plugin installs |
+| `IMPELSYS_ASSISTANT_BACKEND`, `IMPELSYS_ASSISTANT_HANDLE`, `impelsys_assistant_*` | WordPress constants and functions | `wp-config.php` settings on existing sites |
+
+A rename to neutral names is planned as one change, with a migration note.
 
 ## Roadmap
 
-- Rename the remaining `impelsys-assistant` identifiers to a neutral name, with a migration note for existing embeds.
+- Rename the legacy identifiers above to neutral names, with a migration note for existing embeds.
 - Package a container image and a reference deployment.
 - Continuous evaluation in CI against a small public demo site.
 - Pluggable retrieval sources beyond websites (documents, help-desk exports).
