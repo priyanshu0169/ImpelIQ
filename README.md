@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/priyanshu0169/grounded-site-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/priyanshu0169/grounded-site-assistant/actions/workflows/ci.yml)
 
-> **About this repository.** I developed this project, originally named ImpelIQ, during my employment at Impelsys, as a website assistant for the company's own site. This public version contains **the application code only**. The company's site profile, crawled content, evaluation data and vector stores are not included. `config/site-profile.json` describes **Acme Learning**, a fictional company on a reserved `.example` domain, so the project runs and its tests pass without any real company data. The Python package and CLI are still called `shopsage` (see [Legacy identifiers](#legacy-identifiers)).
+> **About this project.** Grounded Site Assistant is my personal project. I built it independently as a proof of concept, under the working name ImpelIQ, while working at Impelsys, for use with the company's public website. It is not an Impelsys product, and Impelsys does not own or endorse it. During development it was pointed only at publicly accessible websites. The site profiles, crawled content, evaluation data and vector stores from that work are not part of this repository: `config/site-profile.json` describes **Acme Learning**, a fictional company on a reserved `.example` domain, so the project runs and its tests pass without any real site data. The Python package and CLI are still called `shopsage` (see [Legacy identifiers](#legacy-identifiers)).
 
 ---
 
@@ -252,7 +252,7 @@ GitHub Actions runs Ruff, the Python suite and the widget logic tests on every p
 
 ## Legacy identifiers
 
-These names come from the original deployment and from the project's earlier working name. The widget and plugin names are kept because existing embeds, WordPress installs and visitors' saved conversations depend on them. The package name is kept because every import, the CLI, the test suite and the deployment commands use it. They are names only and carry no site-specific behaviour or data.
+These names come from the proof-of-concept deployment and from the project's earlier working name. They do not indicate ownership or endorsement by any company. The widget and plugin names are kept because existing embeds, WordPress installs and visitors' saved conversations depend on them. The package name is kept because every import, the CLI, the test suite and the deployment commands use it. They are names only and carry no site-specific behaviour or data.
 
 | Identifier | Where | What depends on it |
 | --- | --- | --- |
